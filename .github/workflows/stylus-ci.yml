@@ -1,0 +1,117 @@
+name: Stylus CI — CycleSolver.rs
+
+on:
+  push:
+    branches: ["main", "dev"]
+    paths:
+      - "contracts/stylus-solver/**"
+      - ".github/workflows/stylus-ci.yml"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "contracts/stylus-solver/**"
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+jobs:
+  # ─── 1. Pure Rust logic tests (runs on GitHub free runners — no Stylus node needed) ───
+  test:
+    name: Rust unit tests + proptest
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts/stylus-solver
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust stable + wasm32 target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: rustfmt, clippy
+
+      - name: Cache cargo registry + build artefacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: contracts/stylus-solver
+
+      - name: Rustfmt check
+        run: cargo fmt --all -- --check
+
+      - name: Clippy (all features, treat warnings as errors)
+        run: cargo clippy --all-features -- -D warnings
+
+      - name: Run unit tests + proptests
+        run: cargo test --all -- --nocapture
+
+  # ─── 2. WASM build + cargo-stylus check (needs wasm32 target) ───
+  stylus-check:
+    name: cargo stylus check (Arbitrum Sepolia)
+    runs-on: ubuntu-latest
+    needs: test          # only run after tests pass
+    defaults:
+      run:
+        working-directory: contracts/stylus-solver
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust stable + wasm32 target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Cache cargo registry + build artefacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: contracts/stylus-solver
+
+      - name: Install cargo-stylus (latest)
+        run: cargo install cargo-stylus --locked
+
+      - name: Build WASM release binary
+        run: cargo build --release --target wasm32-unknown-unknown
+
+      - name: cargo stylus check (Arbitrum Sepolia RPC)
+        run: |
+          cargo stylus check \
+            --endpoint https://sepolia-rollup.arbitrum.io/rpc
+        # This validates the WASM binary is well-formed and passes
+        # Stylus pre-deployment checks without submitting a transaction.
+
+  # ─── 3. Export ABI (artefact saved to CI) ───
+  export-abi:
+    name: Export Solidity ABI
+    runs-on: ubuntu-latest
+    needs: test
+    defaults:
+      run:
+        working-directory: contracts/stylus-solver
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: contracts/stylus-solver
+
+      - name: Install cargo-stylus
+        run: cargo install cargo-stylus --locked
+
+      - name: Export ABI
+        run: cargo stylus export-abi > abi.json
+
+      - name: Upload ABI artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CycleSolver-ABI
+          path: contracts/stylus-solver/abi.json

@@ -1,0 +1,20 @@
+{
+  "name": "cycleclear-solidity",
+  "version": "0.1.0",
+  "description": "CycleClear Solidity contracts — Hardhat v3 + viem test suite",
+  "type": "module",
+  "scripts": {
+    "build": "hardhat compile",
+    "test": "hardhat test",
+    "test:gas": "REPORT_GAS=true hardhat test",
+    "deploy:sepolia": "hardhat ignition deploy ./ignition/modules/CycleClear.ts --network arbitrumSepolia",
+    "clean": "hardhat clean"
+  },
+  "devDependencies": {
+    "hardhat": "^3.25.0",
+    "@nomicfoundation/hardhat-toolbox-viem": "^5.0.7",
+    "viem": "^2.57.0",
+    "typescript": "^5.7.0",
+    "@types/node": "^22.0.0"
+  }
+}

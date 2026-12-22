@@ -1,0 +1,74 @@
+# ── Secrets & environment ──────────────────────────────────────────────────────
+.env
+.env.local
+.env.*.local
+.env.production
+.env.development
+*.pem
+*.key
+*.secret
+*private_key*
+*mnemonic*
+
+# ── Node / npm ─────────────────────────────────────────────────────────────────
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+.npm/
+.yarn/
+
+# ── Next.js ────────────────────────────────────────────────────────────────────
+frontend/.next/
+frontend/out/
+frontend/.vercel/
+
+# ── Hardhat build artefacts ────────────────────────────────────────────────────
+contracts/solidity/artifacts/
+contracts/solidity/cache/
+contracts/solidity/typechain-types/
+contracts/solidity/dist/
+contracts/solidity/ignition/deployments/
+
+# ── Rust / Cargo ───────────────────────────────────────────────────────────────
+contracts/stylus-solver/target/
+# Keep Cargo.lock — important for reproducible WASM builds
+!contracts/stylus-solver/Cargo.lock
+
+# ── Logs ───────────────────────────────────────────────────────────────────────
+logs/
+*.log
+npm-debug.log*
+
+# ── OS junk ────────────────────────────────────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# ── Editor ─────────────────────────────────────────────────────────────────────
+.vscode/settings.json
+.vscode/launch.json
+.idea/
+*.swp
+*.swo
+*~
+
+# ── Test / coverage ────────────────────────────────────────────────────────────
+coverage/
+.nyc_output/
+lcov.info
+
+# ── Misc build outputs ─────────────────────────────────────────────────────────
+dist/
+build/
+*.tsbuildinfo
+
+# ── CI artefacts ───────────────────────────────────────────────────────────────
+# (abi.json is uploaded as a CI artefact, not committed)
+contracts/stylus-solver/abi.json
